@@ -9,3 +9,6 @@ next-env.d.ts
 coverage
 test-results
 playwright-report
+
+# local helpers
+scripts/*.local.mjs
