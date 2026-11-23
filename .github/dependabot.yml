@@ -1,18 +1,28 @@
+# Monthly, grouped, minor and patch only. Major upgrades are done by hand
+# so breaking changes (for example a new TypeScript major) are reviewed deliberately.
+# Security updates still arrive as soon as an advisory is published.
 version: 2
 updates:
   - package-ecosystem: npm
     directory: /
     schedule:
-      interval: weekly
-    open-pull-requests-limit: 5
+      interval: monthly
+    open-pull-requests-limit: 1
     groups:
-      dev-tooling:
-        dependency-type: development
+      npm-minor-and-patch:
+        patterns: ["*"]
         update-types: [minor, patch]
-      runtime:
-        dependency-type: production
-        update-types: [minor, patch]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
-      interval: weekly
+      interval: monthly
+    open-pull-requests-limit: 1
+    groups:
+      actions:
+        patterns: ["*"]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
