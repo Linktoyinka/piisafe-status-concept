@@ -1,4 +1,20 @@
 {
-  "headers": [{ "source": "/(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] }],
-  "crons": [{ "path": "/api/health/db", "schedule": "17 6 * * *" }]
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
+    }
+  ],
+  "crons": [
+    {
+      "path": "/api/health/db",
+      "schedule": "17 6 * * *"
+    }
+  ],
+  "regions": ["iad1"]
 }
