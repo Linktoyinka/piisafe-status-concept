@@ -59,7 +59,7 @@ export function ConsoleShell({
         </div>
       </header>
       <div className="flex flex-1 flex-col lg:flex-row">
-        <aside className="border-b border-border-soft bg-card px-3 py-2 lg:w-60 lg:shrink-0 lg:border-b-0 lg:border-r lg:px-0 lg:py-5">
+        <aside className="border-b border-border-soft bg-card px-3 py-2 lg:sticky lg:top-[57px] lg:h-[calc(100dvh-57px)] lg:w-60 lg:shrink-0 lg:self-start lg:overflow-y-auto lg:border-b-0 lg:border-r lg:px-0 lg:py-5">
           <ConsoleNav pending={pending} />
           <div className="mt-2 hidden border-t border-border-soft px-3 pt-4 text-[13px] leading-relaxed text-muted lg:block">
             <p>
