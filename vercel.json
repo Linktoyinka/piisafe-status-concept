@@ -1,3 +1,4 @@
 {
-  "headers": [{ "source": "/(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] }]
+  "headers": [{ "source": "/(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] }],
+  "crons": [{ "path": "/api/health/db", "schedule": "17 6 * * *" }]
 }
