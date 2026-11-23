@@ -17,31 +17,59 @@ export function Footer() {
           </div>
           <div>
             <h2 className="mb-3 text-sm font-semibold text-ink">Product</h2>
-            <a className={link} href={`${MAIN_SITE}/features`}>Features</a>
-            <a className={link} href={`${MAIN_SITE}/#integrations`}>Integrations</a>
-            <a className={link} href={`${MAIN_SITE}/trust`}>Trust &amp; security</a>
-            <a className={link} href={`${MAIN_SITE}/faq`}>FAQ</a>
+            <a className={link} href={`${MAIN_SITE}/features`}>
+              Features
+            </a>
+            <a className={link} href={`${MAIN_SITE}/#integrations`}>
+              Integrations
+            </a>
+            <a className={link} href={`${MAIN_SITE}/trust`}>
+              Trust &amp; security
+            </a>
+            <a className={link} href={`${MAIN_SITE}/faq`}>
+              FAQ
+            </a>
           </div>
           <div>
             <h2 className="mb-3 text-sm font-semibold text-ink">Company</h2>
-            <a className={link} href={`${MAIN_SITE}/contact-us`}>Contact</a>
-            <a className={link} href={`${MAIN_SITE}/privacy`}>Privacy policy</a>
-            <a className={link} href={`${MAIN_SITE}/terms`}>Terms of service</a>
-            <a className={link} href={`${MAIN_SITE}/cookie-policy`}>Cookie policy</a>
+            <a className={link} href={`${MAIN_SITE}/contact-us`}>
+              Contact
+            </a>
+            <a className={link} href={`${MAIN_SITE}/privacy`}>
+              Privacy policy
+            </a>
+            <a className={link} href={`${MAIN_SITE}/terms`}>
+              Terms of service
+            </a>
+            <a className={link} href={`${MAIN_SITE}/cookie-policy`}>
+              Cookie policy
+            </a>
           </div>
           <div>
             <h2 className="mb-3 text-sm font-semibold text-ink">Get in touch</h2>
-            <a className={link} href="mailto:support@piisafe.io">support@piisafe.io</a>
-            <a className={link} href="mailto:security@piisafe.io">security@piisafe.io</a>
-            <Link prefetch={false} className={link} href="/">Status page</Link>
+            <a className={link} href="mailto:support@piisafe.io">
+              support@piisafe.io
+            </a>
+            <a className={link} href="mailto:security@piisafe.io">
+              security@piisafe.io
+            </a>
+            <Link prefetch={false} className={link} href="/">
+              Status page
+            </Link>
           </div>
         </div>
         <div className="mt-10 flex flex-col gap-3 border-t border-border-soft pt-6 text-xs text-muted md:flex-row md:items-center md:justify-between">
           <span>&copy; 2026 PIIsafe by Orthoplex. All rights reserved.</span>
           <span className="flex flex-wrap items-center gap-x-5 gap-y-2">
-            <a className="hover:text-ink" href={`${MAIN_SITE}/privacy`}>Privacy</a>
-            <a className="hover:text-ink" href={`${MAIN_SITE}/terms`}>Terms</a>
-            <a className="hover:text-ink" href={`${MAIN_SITE}/cookie-policy`}>Cookies</a>
+            <a className="hover:text-ink" href={`${MAIN_SITE}/privacy`}>
+              Privacy
+            </a>
+            <a className="hover:text-ink" href={`${MAIN_SITE}/terms`}>
+              Terms
+            </a>
+            <a className="hover:text-ink" href={`${MAIN_SITE}/cookie-policy`}>
+              Cookies
+            </a>
           </span>
         </div>
         <p className="mt-4 text-xs text-muted">Concept by Abdullahi Afolabi. Sample data. Not affiliated with Orthoplex or PIIsafe.</p>

@@ -105,7 +105,9 @@ body {
   color: var(--ink);
   font-size: 15px;
   font-weight: 500;
-  transition: background 0.2s, color 0.2s;
+  transition:
+    background 0.2s,
+    color 0.2s;
 }
 .btn-outline:hover {
   background: var(--btn);
@@ -128,8 +130,7 @@ body {
   width: 220px;
   height: 320px;
   transform: translateY(-50%);
-  background-image: linear-gradient(90deg, var(--grid-line) 1px, transparent 1px),
-    linear-gradient(var(--grid-line) 1px, transparent 1px);
+  background-image: linear-gradient(90deg, var(--grid-line) 1px, transparent 1px), linear-gradient(var(--grid-line) 1px, transparent 1px);
   background-size: 72px 72px;
   -webkit-mask-image: radial-gradient(#00000080 0%, #0000 80%);
   mask-image: radial-gradient(#00000080 0%, #0000 80%);
@@ -171,11 +172,21 @@ details.group-panel[open] .plus {
 }
 
 /* State colours */
-.s-operational { color: var(--s-operational); }
-.s-maintenance { color: var(--s-maintenance); }
-.s-degraded { color: var(--s-degraded); }
-.s-partial { color: var(--s-partial); }
-.s-major { color: var(--s-major); }
+.s-operational {
+  color: var(--s-operational);
+}
+.s-maintenance {
+  color: var(--s-maintenance);
+}
+.s-degraded {
+  color: var(--s-degraded);
+}
+.s-partial {
+  color: var(--s-partial);
+}
+.s-major {
+  color: var(--s-major);
+}
 
 /* Uptime bars: one gradient per bar, cut into day cells with a mask */
 .ubar {
@@ -194,8 +205,20 @@ details.group-panel[open] .plus {
   position: absolute;
   inset: 0;
   background: var(--g90);
-  -webkit-mask-image: repeating-linear-gradient(90deg, #000 0, #000 calc(100% / var(--n) - var(--gap)), transparent calc(100% / var(--n) - var(--gap)), transparent calc(100% / var(--n)));
-  mask-image: repeating-linear-gradient(90deg, #000 0, #000 calc(100% / var(--n) - var(--gap)), transparent calc(100% / var(--n) - var(--gap)), transparent calc(100% / var(--n)));
+  -webkit-mask-image: repeating-linear-gradient(
+    90deg,
+    #000 0,
+    #000 calc(100% / var(--n) - var(--gap)),
+    transparent calc(100% / var(--n) - var(--gap)),
+    transparent calc(100% / var(--n))
+  );
+  mask-image: repeating-linear-gradient(
+    90deg,
+    #000 0,
+    #000 calc(100% / var(--n) - var(--gap)),
+    transparent calc(100% / var(--n) - var(--gap)),
+    transparent calc(100% / var(--n))
+  );
   transition: opacity 0.15s;
 }
 .ubar.is-active .ubar-fill {
@@ -223,10 +246,16 @@ details.group-panel[open] .plus {
     background: var(--g30);
   }
 }
-.range-90 { display: none; }
+.range-90 {
+  display: none;
+}
 @media (min-width: 640px) {
-  .range-30 { display: none; }
-  .range-90 { display: inline; }
+  .range-30 {
+    display: none;
+  }
+  .range-90 {
+    display: inline;
+  }
 }
 
 .utip {
@@ -320,6 +349,168 @@ select.field {
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   border: 0;
+}
+
+/* ---------------------------------------------------------------- console */
+
+.btn-sm {
+  min-height: 2.5rem;
+  padding: 0.5rem 1rem;
+  font-size: 14px;
+}
+.btn:disabled,
+.btn-outline:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.btn-outline:disabled:hover {
+  background: transparent;
+  color: var(--ink);
+}
+.btn-quiet {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.5rem;
+  padding: 0 0.25rem;
+  font-size: 14px;
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.btn-quiet:hover {
+  text-decoration: none;
+}
+
+.ctable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.ctable th,
+.ctable td {
+  padding: 0.625rem 0.75rem;
+  text-align: left;
+  vertical-align: top;
+  border-top: 1px solid var(--border-soft);
+}
+.ctable thead th {
+  border-top: 0;
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--muted);
+}
+.ctable th:first-child,
+.ctable td:first-child {
+  padding-left: 0;
+}
+.ctable th:last-child,
+.ctable td:last-child {
+  padding-right: 0;
+}
+.ctable tr.group-row th {
+  padding-top: 1rem;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.cnav a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 2.5rem;
+  padding: 0 0.75rem;
+  font-size: 14px;
+  color: var(--body);
+  border-left: 2px solid transparent;
+}
+.cnav a:hover {
+  color: var(--ink);
+  background: var(--hover);
+}
+.cnav a[aria-current="page"] {
+  color: var(--ink);
+  font-weight: 500;
+  border-left-color: var(--btn);
+  background: var(--hover);
+}
+@media (max-width: 1023px) {
+  .cnav a {
+    border-left: 0;
+    border-bottom: 2px solid transparent;
+    padding: 0 0.625rem;
+  }
+  .cnav a[aria-current="page"] {
+    border-bottom-color: var(--btn);
+    background: transparent;
+  }
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+  accent-color: var(--btn);
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+}
+textarea.field {
+  min-height: 7rem;
+  line-height: 1.5;
+  resize: vertical;
+}
+.field[aria-invalid="true"],
+fieldset[aria-invalid="true"] .choice-box {
+  border-color: var(--s-major);
+}
+.field-error {
+  margin-top: 0.375rem;
+  font-size: 13px;
+  color: var(--s-major);
+}
+.choice {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.625rem;
+  min-height: 2.5rem;
+  padding: 0.5rem 0;
+  font-size: 14px;
+  color: var(--ink);
+  cursor: pointer;
+}
+.choice input {
+  margin-top: 0.15rem;
+}
+
+ins.d-ins {
+  text-decoration: none;
+  background: #e8f3eb;
+  color: var(--ink);
+}
+del.d-del {
+  color: var(--muted);
+  background: #f7eded;
+}
+
+dialog.cdialog {
+  width: min(32rem, calc(100vw - 2rem));
+  padding: 0;
+  margin: auto;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--foreground);
+  box-shadow: 0 16px 48px #00000024;
+}
+dialog.cdialog::backdrop {
+  background: #17171733;
+}
+
+.preview-frame {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--background);
+  overflow: hidden;
 }
 
 @media (prefers-reduced-motion: reduce) {

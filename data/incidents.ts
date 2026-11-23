@@ -1,10 +1,7 @@
 import type { Incident } from "@/lib/types";
+import { AS_OF } from "./asof";
 
-/**
- * The moment the sample data describes. Everything (bars, current state,
- * latency) is computed relative to this so the build is deterministic.
- */
-export const AS_OF = "2026-11-23T13:40:00Z";
+export { AS_OF };
 
 /** Newest first. Sample data only. */
 export const INCIDENTS: Incident[] = [
@@ -50,8 +47,7 @@ export const INCIDENTS: Incident[] = [
         body: "We will rotate the AWS KMS grants PIIsafe uses to wrap and unwrap data keys for Canada vaults. No downtime is expected. Wrap and unwrap calls may take up to 400 ms longer for a few seconds per key while each grant is replaced. You do not need to change your key policy.",
       },
     ],
-    customerImpact:
-      "No downtime expected. Brief added latency on key wrap and unwrap for Canada vaults that use customer-managed keys.",
+    customerImpact: "No downtime expected. Brief added latency on key wrap and unwrap for Canada vaults that use customer-managed keys.",
   },
   {
     id: "us-canada-mfa-timeouts",
@@ -117,8 +113,7 @@ export const INCIDENTS: Incident[] = [
         body: "Audit events for Canada workspaces are arriving late in Snowflake. Other destinations are on time.",
       },
     ],
-    customerImpact:
-      "Audit events reached Snowflake up to 52 minutes late for Canada workspaces. No events were lost.",
+    customerImpact: "Audit events reached Snowflake up to 52 minutes late for Canada workspaces. No events were lost.",
   },
   {
     id: "eu-detokenize-latency",
@@ -243,8 +238,7 @@ export const INCIDENTS: Incident[] = [
     customerImpact:
       "About a third of tokenize and format-preserving token requests in the US region returned 502 for 29 minutes. Retries usually succeeded on the second attempt. Detokenization and stored data were not affected.",
     report: {
-      summary:
-        "A crypto library upgrade broke one availability zone, and the load balancer kept routing to it.",
+      summary: "A crypto library upgrade broke one availability zone, and the load balancer kept routing to it.",
       rootCause:
         "An HSM client library upgrade rolled out to one US availability zone first, as designed. The new version failed to open sessions under load. The load balancer's health check only tested the process, not an encrypt call, so it kept sending a third of traffic to the broken zone.",
       changes: [
@@ -415,8 +409,7 @@ export const INCIDENTS: Incident[] = [
         body: "Tokenize p95 is about 3 times normal in every region after a release. We are rolling back.",
       },
     ],
-    customerImpact:
-      "Tokenize p95 rose to between 90 and 140 ms in all regions for 42 minutes. No requests failed.",
+    customerImpact: "Tokenize p95 rose to between 90 and 140 ms in all regions for 42 minutes. No requests failed.",
   },
 ];
 

@@ -1,8 +1,6 @@
-import type { Metadata, Viewport } from "next";
 import { Inter_Tight } from "next/font/google";
-import { Header } from "@/components/Header";
-import { Footer } from "@/components/Footer";
 import { STATUS_URL } from "@/lib/site";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 const interTight = Inter_Tight({ subsets: ["latin"], variable: "--font-inter-tight", display: "swap" });
@@ -10,8 +8,7 @@ const interTight = Inter_Tight({ subsets: ["latin"], variable: "--font-inter-tig
 export const metadata: Metadata = {
   metadataBase: new URL(STATUS_URL),
   title: { default: "PIIsafe status", template: "%s | PIIsafe status" },
-  description:
-    "Live status, uptime and incident history for the PIIsafe API, vaults and audit pipeline in every region.",
+  description: "Live status, uptime and incident history for the PIIsafe API, vaults and audit pipeline in every region.",
   robots: { index: false, follow: false },
   alternates: {
     types: { "application/atom+xml": "/feed/all.atom", "application/json": "/api/status.json" },
@@ -22,6 +19,7 @@ export const viewport: Viewport = {
   themeColor: "#ffffff",
 };
 
+/** Public pages (app/(public)) and the console (app/console) each bring their own header and footer. */
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={interTight.variable}>
@@ -32,11 +30,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         >
           Skip to content
         </a>
-        <Header />
-        <main id="main" className="flex-1">
-          {children}
-        </main>
-        <Footer />
+        {children}
       </body>
     </html>
   );

@@ -70,7 +70,18 @@ export function SubscribeForm({ regions, groups }: Props) {
     return (
       <div ref={doneRef} tabIndex={-1} role="status" className="panel p-6 outline-none md:p-8">
         <div className="flex items-start gap-3">
-          <svg className="mt-1 shrink-0 s-operational" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <svg
+            className="mt-1 shrink-0 s-operational"
+            width="22"
+            height="22"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
             <circle cx="12" cy="12" r="10" />
             <path d="m8.5 12.5 2.5 2.5 4.5-5" />
           </svg>

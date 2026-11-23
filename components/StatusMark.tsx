@@ -1,5 +1,5 @@
-import type { Status } from "@/lib/types";
 import { STATUS_LABEL } from "@/lib/status";
+import type { Status } from "@/lib/types";
 
 /** Small stroke icons in the lucide style piisafe.io uses. */
 export function StatusIcon({ status, size = 16, className = "" }: { status: Status; size?: number; className?: string }) {

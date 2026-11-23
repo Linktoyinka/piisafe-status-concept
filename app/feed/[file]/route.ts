@@ -1,9 +1,9 @@
+import { componentById } from "@/data/components";
 import { AS_OF, INCIDENTS } from "@/data/incidents";
 import { REGIONS, regionLabel } from "@/data/regions";
-import { componentById } from "@/data/components";
-import { STATUS_LABEL } from "@/lib/status";
 import { UPDATE_LABEL } from "@/lib/format";
 import { STATUS_URL } from "@/lib/site";
+import { STATUS_LABEL } from "@/lib/status";
 
 export const dynamic = "force-static";
 export const dynamicParams = false;
@@ -30,7 +30,9 @@ export async function GET(_req: Request, { params }: { params: Promise<{ file: s
         `<p><strong>${esc(STATUS_LABEL[i.impact])}</strong>. Regions: ${esc(i.regions.map(regionLabel).join(", "))}. Components: ${esc(
           i.components.map((c) => componentById(c)?.name ?? c).join(", "),
         )}.</p>`,
-        ...i.updates.map((u) => `<p><strong>${UPDATE_LABEL[u.status]}</strong> (${u.at.slice(0, 16).replace("T", " ")} UTC). ${esc(u.body)}</p>`),
+        ...i.updates.map(
+          (u) => `<p><strong>${UPDATE_LABEL[u.status]}</strong> (${u.at.slice(0, 16).replace("T", " ")} UTC). ${esc(u.body)}</p>`,
+        ),
       ].join("");
       return `  <entry>
     <id>${url}</id>

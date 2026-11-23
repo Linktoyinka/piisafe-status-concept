@@ -1,24 +1,41 @@
 import Link from "next/link";
-import type { View } from "@/lib/types";
-import { buildView } from "@/lib/view";
-import { REGIONS, regionLabel } from "@/data/regions";
-import { INCIDENTS } from "@/data/incidents";
+import { AS_OF, INCIDENTS } from "@/data/incidents";
 import { latencyFor } from "@/data/latency";
-import { STATUS_LABEL } from "@/lib/status";
+import { REGIONS, regionLabel } from "@/data/regions";
 import { STATUS_URL } from "@/lib/site";
-import { LocalTime } from "./LocalTime";
-import { StatusIcon, StatusText } from "./StatusMark";
-import { UptimeBar } from "./UptimeBar";
+import { STATUS_LABEL } from "@/lib/status";
+import type { Incident, StatusOverride, View } from "@/lib/types";
+import { buildView } from "@/lib/view";
 import { BarTooltips } from "./BarTooltips";
 import { IncidentBanner } from "./IncidentBanner";
 import { LatencyChart } from "./LatencyChart";
+import { LocalTime } from "./LocalTime";
+import { StatusIcon, StatusText } from "./StatusMark";
+import { UptimeBar } from "./UptimeBar";
 
-const TITLES = Object.fromEntries(INCIDENTS.map((i) => [i.id, i.title]));
+/** Where the page's state comes from: the seeded data, or the seed plus what the console published. */
+export interface OverviewSource {
+  incidents: Incident[];
+  asOf: string;
+  overrides: StatusOverride[];
+  /** Incident titles for the bar tooltips. */
+  titles: Record<string, string>;
+  /** "" for the public site, "/console/preview" for a console sandbox preview. */
+  base?: string;
+  note?: string;
+}
 
-function RegionSwitcher({ view }: { view: View }) {
+const SEED: OverviewSource = {
+  incidents: INCIDENTS,
+  asOf: AS_OF,
+  overrides: [],
+  titles: Object.fromEntries(INCIDENTS.map((i) => [i.id, i.title])),
+};
+
+function RegionSwitcher({ view, base }: { view: View; base: string }) {
   const items: { id: View; label: string; href: string }[] = [
-    { id: "all", label: "All regions", href: "/" },
-    ...REGIONS.map((r) => ({ id: r.id as View, label: r.label, href: `/region/${r.id}` })),
+    { id: "all", label: "All regions", href: base || "/" },
+    ...REGIONS.map((r) => ({ id: r.id, label: r.label, href: `${base}/region/${r.id}` })),
   ];
   return (
     <nav aria-label="Region" className="seg">
@@ -31,18 +48,22 @@ function RegionSwitcher({ view }: { view: View }) {
   );
 }
 
-export function Overview({ view }: { view: View }) {
-  const v = buildView(view);
+export function Overview({ view, source = SEED }: { view: View; source?: OverviewSource }) {
+  const build = (x: View) => buildView(x, source.incidents, source.asOf, source.overrides);
+  const v = build(view);
+  const base = source.base ?? "";
   const regionName = view === "all" ? null : REGIONS.find((r) => r.id === view)!;
   const latencyRegions = view === "all" ? REGIONS.map((r) => r.id) : [view];
   const sampleRegion = view === "all" ? "apac" : view;
-  const sampleStatus = view === "all" ? buildView("apac").overall.status : v.overall.status;
+  const sampleStatus = view === "all" ? build("apac").overall.status : v.overall.status;
 
   return (
     <>
       <section className="page-hero py-12 text-center md:py-16" aria-labelledby="overall">
         <div className="container-ms relative z-[1]">
-          <p className="text-sm text-muted">{regionName ? `PIIsafe status for ${regionName.label} vaults` : "PIIsafe status, all regions"}</p>
+          <p className="text-sm text-muted">
+            {regionName ? `PIIsafe status for ${regionName.label} vaults` : "PIIsafe status, all regions"}
+          </p>
           <h1
             id="overall"
             className="mx-auto mt-4 flex max-w-[44rem] items-center justify-center gap-3 text-[34px] font-medium leading-[1.15] tracking-[-0.03em] text-ink md:text-[45px] md:leading-[52px]"
@@ -54,6 +75,7 @@ export function Overview({ view }: { view: View }) {
             Tokenization, vaults, keys and audit streaming, checked from every region.
             <br /> Updated <LocalTime iso={v.asOf} />.
           </p>
+          {source.note && <p className="mx-auto mt-2 max-w-[38rem] text-sm text-muted">{source.note}</p>}
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <Link prefetch={false} href="/subscribe" className="btn">
               Subscribe to updates
@@ -67,11 +89,9 @@ export function Overview({ view }: { view: View }) {
 
       <div className="container-ms py-10 md:py-14">
         <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-          <RegionSwitcher view={view} />
+          <RegionSwitcher view={view} base={base} />
           <p className="text-sm text-muted md:text-right">
-            {view === "all"
-              ? "Pick the region your vaults are pinned to."
-              : `Showing ${regionName!.label} and global services only.`}
+            {view === "all" ? "Pick the region your vaults are pinned to." : `Showing ${regionName!.label} and global services only.`}
           </p>
         </div>
 
@@ -82,10 +102,10 @@ export function Overview({ view }: { view: View }) {
             </h2>
             <div className="grid gap-4">
               {v.active.map((i) => (
-                <IncidentBanner key={i.id} incident={i} kind="active" />
+                <IncidentBanner key={i.id} incident={i} kind="active" base={base} />
               ))}
               {v.upcoming.map((i) => (
-                <IncidentBanner key={i.id} incident={i} kind="upcoming" />
+                <IncidentBanner key={i.id} incident={i} kind="upcoming" base={base} />
               ))}
             </div>
           </section>
@@ -93,7 +113,10 @@ export function Overview({ view }: { view: View }) {
 
         <section aria-labelledby="components" className="mt-12">
           <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
-            <h2 id="components" className="text-[28px] font-medium leading-tight tracking-[-0.02em] text-ink md:text-[36px] md:leading-[45px]">
+            <h2
+              id="components"
+              className="text-[28px] font-medium leading-tight tracking-[-0.02em] text-ink md:text-[36px] md:leading-[45px]"
+            >
               Components
             </h2>
             <p className="text-sm text-muted">
@@ -139,7 +162,7 @@ export function Overview({ view }: { view: View }) {
               </details>
             ))}
           </div>
-          <BarTooltips titles={TITLES} />
+          <BarTooltips titles={source.titles} base={base} />
         </section>
 
         <section aria-labelledby="latency" className="mt-16">
@@ -174,18 +197,31 @@ export function Overview({ view }: { view: View }) {
               Poll it from your monitoring
             </h2>
             <p className="mt-3 max-w-md text-[15px] leading-relaxed text-body">
-              The same state as this page, as JSON, for your runbooks and vendor-risk tooling. Incidents are also published as an Atom feed per region.
+              The same state as this page, as JSON, for your runbooks and vendor-risk tooling. Incidents are also published as an Atom feed
+              per region.
             </p>
             <p className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm">
-              <a href="/api/status.json" className="inline-flex min-h-10 items-center font-medium text-ink underline underline-offset-4">
+              <a
+                href={base ? `${base}/status.json` : "/api/status.json"}
+                className="inline-flex min-h-10 items-center font-medium text-ink underline underline-offset-4"
+              >
                 status.json
               </a>
-              <a href={view === "all" ? "/feed/all.atom" : `/feed/${view}.atom`} className="inline-flex min-h-10 items-center font-medium text-ink underline underline-offset-4">
+              <a
+                href={view === "all" ? "/feed/all.atom" : `/feed/${view}.atom`}
+                className="inline-flex min-h-10 items-center font-medium text-ink underline underline-offset-4"
+              >
                 Atom feed{view === "all" ? "" : ` for ${regionLabel(view)}`}
               </a>
             </p>
           </div>
-          <pre className="panel overflow-x-auto p-5 font-mono text-[13px] leading-relaxed text-body">
+          {/* Scrolls sideways on narrow screens, so it is a labelled tab stop for keyboard users. */}
+          <pre
+            className="panel overflow-x-auto p-5 font-mono text-[13px] leading-relaxed text-body"
+            role="region"
+            aria-label="Example: read a region's status with curl and jq"
+            tabIndex={0}
+          >
             <code>
               <span className="text-muted">$</span> curl -s {STATUS_URL}/api/status.json \{"\n"}
               {"    "}| jq &apos;.regions.{sampleRegion}.status&apos;{"\n"}

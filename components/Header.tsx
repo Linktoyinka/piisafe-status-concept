@@ -53,7 +53,16 @@ export function Header() {
               aria-label="Menu"
               className="flex size-10 cursor-pointer list-none items-center justify-center rounded-full ring-1 ring-border hover:bg-hover [&::-webkit-details-marker]:hidden"
             >
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                aria-hidden="true"
+              >
                 <path d="M4 5h16M4 12h16M4 19h16" />
               </svg>
             </summary>
@@ -66,7 +75,10 @@ export function Header() {
                 ))}
               </nav>
               <div className="mt-2 grid gap-2 border-t border-border-soft pt-2">
-                <a href={`${MAIN_SITE}/login`} className="flex min-h-11 items-center justify-center border border-border text-sm font-medium text-ink">
+                <a
+                  href={`${MAIN_SITE}/login`}
+                  className="flex min-h-11 items-center justify-center border border-border text-sm font-medium text-ink"
+                >
                   Log in
                 </a>
                 <a href={`${MAIN_SITE}/register`} className="btn text-sm">

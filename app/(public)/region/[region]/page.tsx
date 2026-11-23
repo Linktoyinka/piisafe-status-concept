@@ -1,7 +1,7 @@
-import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Overview } from "@/components/Overview";
 import { REGIONS, isRegionId, regionLabel } from "@/data/regions";
+import type { Metadata } from "next";
 
 export const dynamicParams = false;
 

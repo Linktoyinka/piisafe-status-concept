@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import type { Impact, RegionKey } from "@/lib/types";
-import { STATUS_LABEL } from "@/lib/status";
 import { duration, monthKey, monthLabel } from "@/lib/format";
+import { STATUS_LABEL } from "@/lib/status";
+import type { Impact, RegionKey } from "@/lib/types";
 import { LocalTime } from "./LocalTime";
 import { StatusIcon } from "./StatusMark";
 
@@ -19,6 +19,7 @@ export interface HistoryItem {
   state: "open" | "upcoming" | "closed";
   hasReport: boolean;
   summary: string;
+  href: string;
 }
 
 const SEVERITIES: Impact[] = ["major", "partial", "degraded", "maintenance"];
@@ -40,6 +41,8 @@ export function HistoryList({
   // Filters live in the URL so a filtered view can be shared with a reviewer.
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
+    // Read once after hydration: the page is prerendered, so the URL is only known in the browser.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setF({ region: q.get("region") ?? "", component: q.get("component") ?? "", severity: q.get("severity") ?? "" });
   }, []);
 
@@ -69,12 +72,16 @@ export function HistoryList({
   }, [items, shown]);
 
   const names = useMemo(() => Object.fromEntries(groups.flatMap((g) => g.components.map((c) => [c.id, c.name]))), [groups]);
-  const regionName = (r: string) => (r === "global" ? "Global" : regions.find((x) => x.id === r)?.label ?? r);
+  const regionName = (r: string) => (r === "global" ? "Global" : (regions.find((x) => x.id === r)?.label ?? r));
   const active = f.region || f.component || f.severity;
 
   return (
     <>
-      <form className="grid gap-3 sm:grid-cols-3 md:grid-cols-[1fr_1.4fr_1fr_auto] md:items-end" onSubmit={(e) => e.preventDefault()} aria-label="Filter incidents">
+      <form
+        className="grid gap-3 sm:grid-cols-3 md:grid-cols-[1fr_1.4fr_1fr_auto] md:items-end"
+        onSubmit={(e) => e.preventDefault()}
+        aria-label="Filter incidents"
+      >
         <label className="grid gap-1.5 text-sm text-muted">
           Region
           <select className="field" value={f.region} onChange={(e) => update("region", e.target.value)}>
@@ -148,7 +155,7 @@ export function HistoryList({
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-col gap-1 md:flex-row md:items-baseline md:justify-between md:gap-6">
                           <h3 className="text-[16px] font-medium leading-snug text-ink">
-                            <Link prefetch={false} href={`/incidents/${i.id}`} className="hover:underline hover:underline-offset-4">
+                            <Link prefetch={false} href={i.href} className="hover:underline hover:underline-offset-4">
                               {i.title}
                             </Link>
                           </h3>
@@ -159,7 +166,9 @@ export function HistoryList({
                         <p className="mt-1.5 text-[15px] leading-relaxed text-body">{i.summary}</p>
                         <p className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-sm text-muted">
                           <span className={`s-${i.impact}`}>{STATUS_LABEL[i.impact]}</span>
-                          <span aria-hidden="true" className="text-faint">/</span>
+                          <span aria-hidden="true" className="text-faint">
+                            /
+                          </span>
                           <span>
                             {i.state === "open"
                               ? "Ongoing"
@@ -167,14 +176,26 @@ export function HistoryList({
                                 ? `Scheduled, ${duration(i.startedAt, i.resolvedAt!)}`
                                 : duration(i.startedAt, i.resolvedAt!)}
                           </span>
-                          <span aria-hidden="true" className="text-faint">/</span>
+                          <span aria-hidden="true" className="text-faint">
+                            /
+                          </span>
                           <span>{i.regions.length === 5 ? "All regions" : i.regions.map(regionName).join(", ")}</span>
-                          <span aria-hidden="true" className="text-faint">/</span>
+                          <span aria-hidden="true" className="text-faint">
+                            /
+                          </span>
                           <span>{i.components.map((c) => names[c] ?? c).join(", ")}</span>
                           {i.hasReport && (
                             <>
-                              <span aria-hidden="true" className="text-faint">/</span>
-                              <Link prefetch={false} href={`/incidents/${i.id}#post-incident-report`} className="text-ink underline underline-offset-2">Post-incident report</Link>
+                              <span aria-hidden="true" className="text-faint">
+                                /
+                              </span>
+                              <Link
+                                prefetch={false}
+                                href={`${i.href}#post-incident-report`}
+                                className="text-ink underline underline-offset-2"
+                              >
+                                Post-incident report
+                              </Link>
                             </>
                           )}
                         </p>

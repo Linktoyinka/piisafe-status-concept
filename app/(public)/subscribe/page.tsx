@@ -1,7 +1,7 @@
-import type { Metadata } from "next";
+import { SubscribeForm } from "@/components/SubscribeForm";
 import { COMPONENTS, GROUPS } from "@/data/components";
 import { REGIONS } from "@/data/regions";
-import { SubscribeForm } from "@/components/SubscribeForm";
+import type { Metadata } from "next";
 
 export const metadata: Metadata = { title: "Subscribe to updates" };
 

@@ -1,5 +1,5 @@
-import type { RegionId } from "@/lib/types";
 import { seeded } from "@/lib/random";
+import type { RegionId } from "@/lib/types";
 import { AS_OF } from "./incidents";
 
 export type Operation = "tokenize" | "detokenize";

@@ -35,12 +35,32 @@ export function LatencyChart({ series, height = 120 }: { series: LatencySeries; 
         </span>
       </figcaption>
       <div className="relative mt-4 pr-11" style={{ height }}>
-        <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img" aria-label={label} className="block h-full w-full overflow-visible">
+        <svg
+          viewBox={`0 0 ${W} ${H}`}
+          preserveAspectRatio="none"
+          role="img"
+          aria-label={label}
+          className="block h-full w-full overflow-visible"
+        >
           <line x1="0" x2={W} y1={0} y2={0} stroke="var(--chart-grid)" vectorEffect="non-scaling-stroke" />
           <line x1="0" x2={W} y1={H / 2} y2={H / 2} stroke="var(--chart-grid)" vectorEffect="non-scaling-stroke" />
           <line x1="0" x2={W} y1={H} y2={H} stroke="var(--border)" vectorEffect="non-scaling-stroke" />
-          <path d={path(series.p50, W, H, max)} fill="none" stroke="var(--chart-p50)" strokeWidth="1.5" vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
-          <path d={path(series.p95, W, H, max)} fill="none" stroke="var(--chart-p95)" strokeWidth="1.5" vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
+          <path
+            d={path(series.p50, W, H, max)}
+            fill="none"
+            stroke="var(--chart-p50)"
+            strokeWidth="1.5"
+            vectorEffect="non-scaling-stroke"
+            strokeLinejoin="round"
+          />
+          <path
+            d={path(series.p95, W, H, max)}
+            fill="none"
+            stroke="var(--chart-p95)"
+            strokeWidth="1.5"
+            vectorEffect="non-scaling-stroke"
+            strokeLinejoin="round"
+          />
         </svg>
         <span aria-hidden="true" className="absolute right-0 top-0 -translate-y-1/2 font-mono text-[10px] leading-none text-muted">
           {max} ms

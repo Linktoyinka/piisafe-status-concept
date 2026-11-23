@@ -1,7 +1,7 @@
-import type { CSSProperties } from "react";
-import type { DayRecord } from "@/lib/types";
 import { STATUS_CODE, barGradient } from "@/lib/bar";
 import { formatUptime } from "@/lib/status";
+import type { DayRecord } from "@/lib/types";
+import type { CSSProperties } from "react";
 
 /**
  * Server-rendered bar. BarTooltips adds hover, tap and arrow-key reading.
@@ -27,9 +27,11 @@ export function UptimeBar({ name, days, uptime }: { name: string; days: DayRecor
       <div
         className="ubar"
         data-ubar=""
-        data-start={days[0].date}
+        data-start={days[0]?.date ?? ""}
         data-s={days.map((d) => STATUS_CODE[d.status]).join("")}
         data-x={JSON.stringify(extra)}
+        // One tab stop per bar; arrow keys then read each day (see BarTooltips).
+        // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
         tabIndex={0}
         role="group"
         aria-label={summary}

@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 
 type Tip = {
   date: string;
@@ -38,7 +38,8 @@ function visibleDays(): number {
  * Mouse: hover. Touch: tap. Keyboard: focus a bar, then Left/Right/Home/End;
  * Enter opens that day's incident; Escape closes.
  */
-export function BarTooltips({ titles }: { titles: Record<string, string> }) {
+/** `base` is "" on the public site and "/console/preview" in the console's sandbox preview. */
+export function BarTooltips({ titles, base = "" }: { titles: Record<string, string>; base?: string }) {
   const [tip, setTip] = useState<Tip | null>(null);
   const [live, setLive] = useState("");
   const tipRef = useRef<HTMLDivElement>(null);
@@ -79,7 +80,7 @@ export function BarTooltips({ titles }: { titles: Record<string, string> }) {
       const d = dayAt(bar, idx);
       const r = bar.getBoundingClientRect();
       const below = r.top < 160;
-      const [status, label] = LABEL[d.code];
+      const [status, label] = LABEL[d.code] ?? LABEL.o!;
       const next: Tip = {
         date: d.date,
         status,
@@ -173,7 +174,7 @@ export function BarTooltips({ titles }: { titles: Record<string, string> }) {
           const id = active ? dayAt(active.bar, active.idx).ids[0] : undefined;
           if (id) {
             e.preventDefault();
-            router.push(`/incidents/${id}`);
+            router.push(`${base}/incidents/${id}`);
           }
           return;
         }
@@ -203,7 +204,7 @@ export function BarTooltips({ titles }: { titles: Record<string, string> }) {
       window.removeEventListener("resize", onResize);
       window.clearTimeout(hideTimer);
     };
-  }, [titles, router]);
+  }, [titles, base, router]);
 
   // Keep the tooltip inside the viewport horizontally.
   useEffect(() => {
@@ -228,7 +229,7 @@ export function BarTooltips({ titles }: { titles: Record<string, string> }) {
               <ul className="mt-2 border-t border-border-soft pt-2">
                 {tip.incidents.map((i) => (
                   <li key={i.id}>
-                    <a href={`/incidents/${i.id}`} className="font-medium text-ink underline underline-offset-2">
+                    <a href={`${base}/incidents/${i.id}`} className="font-medium text-ink underline underline-offset-2">
                       {i.title}
                     </a>
                   </li>
