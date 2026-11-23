@@ -5,3 +5,7 @@ out
 .env*
 *.tsbuildinfo
 next-env.d.ts
+!.env.example
+coverage
+test-results
+playwright-report
