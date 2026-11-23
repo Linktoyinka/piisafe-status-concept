@@ -1,4 +1,9 @@
 import { describe, expect, it } from "vitest";
+import { COMPONENTS } from "@/data/components";
+import { INCIDENTS, AS_OF } from "@/data/incidents";
+import { latencyFor } from "@/data/latency";
+import { regionLabel } from "@/data/regions";
+import { barGradient } from "@/lib/bar";
 import {
   componentDays,
   componentStatusForView,
@@ -15,13 +20,8 @@ import {
   uptimeOf,
   worst,
 } from "@/lib/status";
-import { buildView } from "@/lib/view";
-import { INCIDENTS, AS_OF } from "@/data/incidents";
-import { COMPONENTS } from "@/data/components";
-import { regionLabel } from "@/data/regions";
-import { latencyFor } from "@/data/latency";
-import { barGradient } from "@/lib/bar";
 import type { Component, Incident, RegionId } from "@/lib/types";
+import { buildView } from "@/lib/view";
 
 const NOW = "2026-03-10T12:00:00Z";
 const REGIONS: RegionId[] = ["us", "eu", "uk", "canada", "apac"];
@@ -104,8 +104,20 @@ describe("componentDays and uptime", () => {
   });
 
   it("ignores incidents in other regions and on other components", () => {
-    const elsewhere = incident({ id: "e", impact: "major", regions: ["us"], startedAt: "2026-03-01T00:00:00Z", resolvedAt: "2026-03-01T02:00:00Z" });
-    const other = incident({ id: "c", impact: "major", components: ["detok"], startedAt: "2026-03-01T00:00:00Z", resolvedAt: "2026-03-01T02:00:00Z" });
+    const elsewhere = incident({
+      id: "e",
+      impact: "major",
+      regions: ["us"],
+      startedAt: "2026-03-01T00:00:00Z",
+      resolvedAt: "2026-03-01T02:00:00Z",
+    });
+    const other = incident({
+      id: "c",
+      impact: "major",
+      components: ["detok"],
+      startedAt: "2026-03-01T00:00:00Z",
+      resolvedAt: "2026-03-01T02:00:00Z",
+    });
     expect(uptimeOf(componentDays("tok", "eu", [elsewhere, other], NOW))).toBe(1);
   });
 
@@ -117,7 +129,13 @@ describe("componentDays and uptime", () => {
 
 describe("mergeDays (all-regions bar)", () => {
   it("takes the worst status and the mean uptime across regions", () => {
-    const inc = incident({ id: "m", impact: "major", regions: ["eu"], startedAt: "2026-03-01T00:00:00Z", resolvedAt: "2026-03-01T12:00:00Z" });
+    const inc = incident({
+      id: "m",
+      impact: "major",
+      regions: ["eu"],
+      startedAt: "2026-03-01T00:00:00Z",
+      resolvedAt: "2026-03-01T12:00:00Z",
+    });
     const merged = mergeDays(REGIONS.map((r) => componentDays("tok", r, [inc], NOW)));
     const day = merged.find((d) => d.date === "2026-03-01")!;
     expect(day.status).toBe("major");
@@ -128,8 +146,20 @@ describe("mergeDays (all-regions bar)", () => {
 
 describe("current status rollup", () => {
   const euMajor = incident({ id: "eu", impact: "major", regions: ["eu"], startedAt: "2026-03-10T11:00:00Z" });
-  const resolved = incident({ id: "old", impact: "major", regions: ["us"], startedAt: "2026-03-09T11:00:00Z", resolvedAt: "2026-03-09T12:00:00Z" });
-  const future = incident({ id: "f", impact: "maintenance", regions: ["uk"], startedAt: "2026-03-12T02:00:00Z", resolvedAt: "2026-03-12T03:00:00Z" });
+  const resolved = incident({
+    id: "old",
+    impact: "major",
+    regions: ["us"],
+    startedAt: "2026-03-09T11:00:00Z",
+    resolvedAt: "2026-03-09T12:00:00Z",
+  });
+  const future = incident({
+    id: "f",
+    impact: "maintenance",
+    regions: ["uk"],
+    startedAt: "2026-03-12T02:00:00Z",
+    resolvedAt: "2026-03-12T03:00:00Z",
+  });
   const all = [euMajor, resolved, future];
 
   it("only open incidents set current state", () => {
@@ -189,8 +219,12 @@ describe("sample dataset", () => {
   });
 
   it("the EU detokenize incident shows on EU bars only", () => {
-    const eu = buildView("eu").groups.flatMap((g) => g.components).find((c) => c.component.id === "detokenize-api")!;
-    const us = buildView("us").groups.flatMap((g) => g.components).find((c) => c.component.id === "detokenize-api")!;
+    const eu = buildView("eu")
+      .groups.flatMap((g) => g.components)
+      .find((c) => c.component.id === "detokenize-api")!;
+    const us = buildView("us")
+      .groups.flatMap((g) => g.components)
+      .find((c) => c.component.id === "detokenize-api")!;
     const euDay = eu.days.find((d) => d.date === "2026-11-04")!;
     const usDay = us.days.find((d) => d.date === "2026-11-04")!;
     expect(euDay.incidentIds).toContain("eu-detokenize-latency");

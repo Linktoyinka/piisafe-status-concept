@@ -31,14 +31,7 @@ export interface Component {
   scope: "regional" | "global";
 }
 
-export type UpdateStatus =
-  | "investigating"
-  | "identified"
-  | "monitoring"
-  | "resolved"
-  | "scheduled"
-  | "in_progress"
-  | "completed";
+export type UpdateStatus = "investigating" | "identified" | "monitoring" | "resolved" | "scheduled" | "in_progress" | "completed";
 
 export interface IncidentUpdate {
   status: UpdateStatus;
@@ -73,4 +66,17 @@ export interface DayRecord {
   /** 0..1 availability for the day */
   uptime: number;
   incidentIds: string[];
+}
+
+/**
+ * A status set by hand from the console. While it is set it wins over the
+ * state derived from incidents; publishing an incident on the same component
+ * and region clears it, so the latest published action is what customers see.
+ */
+export interface StatusOverride {
+  component: string;
+  region: RegionKey;
+  status: Status;
+  /** When it was published, ISO 8601 UTC. */
+  since: string;
 }

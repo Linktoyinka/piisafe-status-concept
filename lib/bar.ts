@@ -18,8 +18,9 @@ export function barGradient(days: DayRecord[]): string {
   const stops: string[] = [];
   let start = 0;
   for (let i = 1; i <= n; i++) {
-    if (i === n || days[i].status !== days[start].status) {
-      const color = `var(--f-${days[start].status})`;
+    const run = days[start]!.status;
+    if (i === n || days[i]!.status !== run) {
+      const color = `var(--f-${run})`;
       stops.push(`${color} ${((start / n) * 100).toFixed(4)}%`, `${color} ${((i / n) * 100).toFixed(4)}%`);
       start = i;
     }

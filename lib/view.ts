@@ -1,7 +1,6 @@
 import { COMPONENTS, GROUPS } from "@/data/components";
 import { AS_OF, INCIDENTS } from "@/data/incidents";
 import { REGION_IDS, regionLabel } from "@/data/regions";
-import type { Component, ComponentGroup, DayRecord, Incident, RegionId, Status, View } from "./types";
 import {
   componentDays,
   componentStatusForView,
@@ -10,12 +9,14 @@ import {
   isUpcomingMaintenance,
   mergeDays,
   overallStatus,
+  overrideWindows,
   regionKeysFor,
   regionsAt,
   uptimeOf,
   worst,
   type Overall,
 } from "./status";
+import type { Component, ComponentGroup, DayRecord, Incident, RegionId, Status, StatusOverride, View } from "./types";
 
 export interface ComponentView {
   component: Component;
@@ -48,15 +49,22 @@ function touchesView(incident: Incident, view: View): boolean {
   return incident.regions.includes(view) || incident.regions.includes("global");
 }
 
-export function buildView(view: View, incidents = INCIDENTS, asOf = AS_OF): StatusView {
+/**
+ * The page model for one region or all regions. `overrides` are manual
+ * statuses published from the console; with none, this is the seeded page.
+ */
+export function buildView(view: View, incidents = INCIDENTS, asOf = AS_OF, overrides: StatusOverride[] = []): StatusView {
   const regions = regionsFor(view);
+  const windows = overrideWindows(overrides);
+  const forDays = windows.length ? [...incidents, ...windows] : incidents;
   const groups: GroupView[] = GROUPS.map((group) => {
     const components = COMPONENTS.filter((c) => c.group === group.id).map((component) => {
       const keys = regionKeysFor(component, regions);
-      const days = mergeDays(keys.map((k) => componentDays(component.id, k, incidents, asOf)));
+      let days = mergeDays(keys.map((k) => componentDays(component.id, k, forDays, asOf)));
+      if (windows.length) days = days.map((d) => ({ ...d, incidentIds: d.incidentIds.filter((id) => !id.startsWith("override:")) }));
       return {
         component,
-        status: componentStatusForView(component, view, incidents, asOf, regions),
+        status: componentStatusForView(component, view, incidents, asOf, regions, overrides),
         days,
         uptime: uptimeOf(days),
       };
@@ -71,6 +79,7 @@ export function buildView(view: View, incidents = INCIDENTS, asOf = AS_OF): Stat
     incidents.filter((i) => touchesView(i, view)),
     asOf,
     regions,
+    overrides,
   );
   return {
     view,

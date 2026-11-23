@@ -1,4 +1,4 @@
-import type { Component, DayRecord, Impact, Incident, RegionId, RegionKey, Status, View } from "./types";
+import type { Component, DayRecord, Impact, Incident, RegionId, RegionKey, Status, StatusOverride, View } from "./types";
 
 /** Higher is worse. Maintenance sits just above operational: it is planned work, not a failure. */
 export const STATUS_RANK: Record<Status, number> = {
@@ -67,13 +67,7 @@ function windowOf(incident: Incident, asOfMs: number): [number, number] {
 }
 
 /** One component in one region, day by day. */
-export function componentDays(
-  componentId: string,
-  region: RegionKey,
-  incidents: Incident[],
-  asOf: string,
-  days = 90,
-): DayRecord[] {
+export function componentDays(componentId: string, region: RegionKey, incidents: Incident[], asOf: string, days = 90): DayRecord[] {
   const asOfMs = Date.parse(asOf);
   const relevant = incidents.filter((i) => affects(i, componentId, region));
   return dayRange(asOf, days).map((date) => {
@@ -107,12 +101,14 @@ export function componentDays(
  * one region down for an hour is not shown as everyone down for an hour.
  */
 export function mergeDays(series: DayRecord[][]): DayRecord[] {
-  if (series.length === 0) return [];
-  if (series.length === 1) return series[0];
-  return series[0].map((_, i) => {
-    const day = series.map((s) => s[i]);
+  const [first] = series;
+  if (!first) return [];
+  if (series.length === 1) return first;
+  return first.map((d0, i) => {
+    // Every series covers the same days, so index i exists in each.
+    const day = series.map((s) => s[i]!);
     return {
-      date: day[0].date,
+      date: d0.date,
       status: worst(day.map((d) => d.status)),
       uptime: day.reduce((sum, d) => sum + d.uptime, 0) / day.length,
       incidentIds: [...new Set(day.flatMap((d) => d.incidentIds))],
@@ -143,6 +139,37 @@ export function currentStatus(componentId: string, region: RegionKey, incidents:
   return worst(incidents.filter((i) => isActive(i, asOf) && affects(i, componentId, region)).map((i) => i.impact));
 }
 
+/** Current state with console overrides applied: a manual status wins while it is set. */
+export function effectiveStatus(
+  componentId: string,
+  region: RegionKey,
+  incidents: Incident[],
+  asOf: string,
+  overrides: StatusOverride[] = [],
+): Status {
+  const o = overrides.find((x) => x.component === componentId && x.region === region);
+  return o ? o.status : currentStatus(componentId, region, incidents, asOf);
+}
+
+/**
+ * Turns manual non-operational statuses into impact windows so they colour
+ * today's cell and count against today's uptime from the moment they were set.
+ */
+export function overrideWindows(overrides: StatusOverride[]): Incident[] {
+  return overrides
+    .filter((o) => o.status !== "operational")
+    .map((o) => ({
+      id: `override:${o.component}:${o.region}`,
+      title: "",
+      impact: o.status as Impact,
+      regions: [o.region],
+      components: [o.component],
+      startedAt: o.since,
+      updates: [],
+      customerImpact: "",
+    }));
+}
+
 /**
  * Current state of a component for a view. For a single region it is that
  * region's state. Across all regions a major outage in only some regions is
@@ -154,10 +181,12 @@ export function componentStatusForView(
   incidents: Incident[],
   asOf: string,
   regions: RegionId[],
+  overrides: StatusOverride[] = [],
 ): Status {
-  if (component.scope === "global") return currentStatus(component.id, "global", incidents, asOf);
-  if (view !== "all") return currentStatus(component.id, view, incidents, asOf);
-  const perRegion = regions.map((r) => currentStatus(component.id, r, incidents, asOf));
+  const at = (r: RegionKey) => effectiveStatus(component.id, r, incidents, asOf, overrides);
+  if (component.scope === "global") return at("global");
+  if (view !== "all") return at(view);
+  const perRegion = regions.map(at);
   const w = worst(perRegion);
   if (w === "major" && perRegion.some((s) => s !== "major")) return "partial";
   return w;
@@ -177,11 +206,12 @@ export function regionsAt(
   incidents: Incident[],
   asOf: string,
   regions: RegionId[],
+  overrides: StatusOverride[] = [],
 ): RegionKey[] {
   const out = new Set<RegionKey>();
   for (const c of components) {
     for (const r of regionKeysFor(c, regions)) {
-      if (STATUS_RANK[currentStatus(c.id, r, incidents, asOf)] >= STATUS_RANK[status]) out.add(r);
+      if (STATUS_RANK[effectiveStatus(c.id, r, incidents, asOf, overrides)] >= STATUS_RANK[status]) out.add(r);
     }
   }
   return [...out];
@@ -203,11 +233,7 @@ const HEADLINE: Record<Exclude<Status, "operational">, string> = {
  * The one-line state at the top of the page. Names the affected regions so a
  * customer pinned to another region can see at a glance that they are fine.
  */
-export function overallStatus(
-  componentStatuses: Status[],
-  affectedRegions: RegionKey[],
-  regionLabel: (r: RegionKey) => string,
-): Overall {
+export function overallStatus(componentStatuses: Status[], affectedRegions: RegionKey[], regionLabel: (r: RegionKey) => string): Overall {
   const status = worst(componentStatuses);
   if (status === "operational") return { status, headline: "All systems operational" };
   const named = affectedRegions.filter((r) => r !== "global").map(regionLabel);

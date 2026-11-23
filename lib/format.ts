@@ -37,9 +37,7 @@ export function monthKey(iso: string): string {
 }
 
 export function monthLabel(key: string): string {
-  return new Intl.DateTimeFormat("en-US", { timeZone: "UTC", month: "long", year: "numeric" }).format(
-    new Date(key + "-01T00:00:00Z"),
-  );
+  return new Intl.DateTimeFormat("en-US", { timeZone: "UTC", month: "long", year: "numeric" }).format(new Date(key + "-01T00:00:00Z"));
 }
 
 /** "2 h 15 min", "28 min" */
