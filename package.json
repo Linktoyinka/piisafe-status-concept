@@ -46,7 +46,7 @@
     "eslint-plugin-import": "^2.32.0",
     "eslint-plugin-jsx-a11y": "^6.10.2",
     "eslint-plugin-security": "^4.2.1",
-    "jsdom": "^29.1.1",
+    "jsdom": "^31.0.1",
     "mongodb-memory-server": "^11.4.0",
     "prettier": "^3.10.1",
     "tailwindcss": "^4.3.5",
