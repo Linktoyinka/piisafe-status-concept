@@ -1,0 +1,44 @@
+# Security
+
+This repository is a concept demo of a status page and its internal console for PIIsafe. It holds sample data only and no customer information. It is not affiliated with Orthoplex or PIIsafe. The repository is private and shared on request.
+
+## Reporting a vulnerability
+
+Email the maintainer (Abdullahi Afolabi) with a description, the affected route or file, and steps to reproduce; please do not post it in an issue or anywhere else first. You will get an acknowledgement within three working days. Please give us a reasonable window to fix the issue before you disclose it.
+
+For PIIsafe's real product, report to security@piisafe.io.
+
+## Threat model summary
+
+**Assets.** The integrity of what a visitor's sandbox publishes, the integrity of its audit trail, and the availability of the demo for other visitors. There are no real secrets or personal data in the data set.
+
+**Actors.** Anonymous visitors who can choose either demo role, and automated clients.
+
+| Threat                                              | Control                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A user escalates from Editor to Approver            | Roles are enforced on the server for every mutation by the workflow reducer, using the role in a signed `HttpOnly`, `Secure`, `SameSite=Lax` cookie (HS256 via `jose`, constant-time signature check, expiry tied to the sandbox). Request bodies cannot carry a role: schemas are strict and reject unknown keys.                                                                                                                                                          |
+| One visitor reads or changes another's data         | Every query is scoped by the `sandboxId` from the verified cookie. The id must match the exact issued shape (24 hex characters) before it reaches a filter. Draft and incident ids from request bodies are only looked up inside that sandbox. The in-memory store keeps one bucket per sandbox and applies the same scoping.                                                                                                                                               |
+| Audit trail is altered or pruned                    | Both stores expose the audit log only through append and list. In MongoDB the collection sits behind an insert-and-read wrapper, and a unique index on `(sandboxId, seq)` rejects rewrites and concurrent double writes; the in-memory store refuses any position that is already taken. No update or delete code path exists (a test scans the source). Entries are SHA-256 hash-chained; the console shows whether the chain verifies and exports it with the chain head. |
+| Cross-site request forgery                          | `SameSite=Lax` session cookie plus an Origin/Host check on every mutation.                                                                                                                                                                                                                                                                                                                                                                                                  |
+| Injection (NoSQL, XSS)                              | All input is validated with `zod` (bounded strings and arrays, enum ids, ISO timestamps). Raw request objects never reach Mongo filters. User text is rendered as React text nodes only; there is no `dangerouslySetInnerHTML`. A nonce-based Content-Security-Policy covers the console.                                                                                                                                                                                   |
+| Resource abuse                                      | 10 new sandboxes per hashed IP per hour, 300 actions per sandbox, 16 KB request bodies, and at most 500 live sandboxes per instance in memory mode. Every sandbox expires 24 hours after it was created (MongoDB TTL; explicit expiry checks and sweeping in memory).                                                                                                                                                                                                       |
+| Database outage turns into an outage of the console | If MongoDB does not answer a ping within 2.5 seconds, or fails during a request, the console switches to the in-memory store for a minute and says so in its header. Errors are logged as one short line with connection strings redacted, and API callers get a generic 503 rather than driver details.                                                                                                                                                                    |
+| Abuse of the keep-alive endpoint                    | `GET /api/health/db` only pings the database for requests carrying `Authorization: Bearer $CRON_SECRET` (compared in constant time), which Vercel Cron sends once a day. On Vercel it refuses to run if `CRON_SECRET` is not configured. It returns only `ok`, the store in use and a timestamp.                                                                                                                                                                            |
+| Clickjacking, sniffing, downgrade                   | `frame-ancestors 'none'` and `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, HSTS, a restrictive `Permissions-Policy` and `Referrer-Policy`.                                                                                                                                                                                                                                                                                                                    |
+| Secret leakage                                      | Secrets come from environment variables only (`.env.example` holds placeholders). Server modules import `server-only`, so they cannot be bundled into client code.                                                                                                                                                                                                                                                                                                          |
+
+## Automated checks
+
+CI runs on every push and pull request: typecheck, ESLint (including `eslint-plugin-security` and `jsx-a11y`), unit, integration and component tests with coverage thresholds, Playwright end-to-end tests with axe accessibility checks, `npm audit` on production dependencies (failing on high or critical), and a **Semgrep OSS** scan (`p/javascript`, `p/typescript`, `p/react`, `p/nextjs`, `p/secrets`). Dependabot opens weekly update pull requests for npm packages and GitHub Actions.
+
+CodeQL is not used: CodeQL code scanning on a private repository needs GitHub Advanced Security, which this repository does not have, so the workflow was removed and Semgrep covers static analysis instead.
+
+## Out of scope for this demo
+
+- Real authentication. The role chooser stands in for company SSO; in production the role would come from the identity provider's group claims, and Editor and Approver would be distinct people.
+- Per-user identity in the audit log (it records the role, not a person).
+- Multi-document transactions: the audit insert happens first and fails on conflict, but draft and published writes after it are not transactional.
+- Durability in memory mode: in-process data is lost on a cold start and is not shared between serverless instances.
+- Distributed rate limiting beyond what the store enforces (no IP reputation or bot detection).
+- The public pages' script policy allows `'unsafe-inline'` because they are prerendered static HTML that inlines the framework's payload; they render only fixed sample data.
+- Encryption at rest and backup policy, which depend on the MongoDB hosting.
